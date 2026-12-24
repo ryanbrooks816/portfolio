@@ -5,7 +5,7 @@
  *
  *   parent/
  *   ├── portfolio/
- *   │   ├── sync-data.mjs
+ *   │   ├── scripts/sync-data.mjs
  *   │   ├── src/content/projects/
  *   │   ├── src/data/text.ts
  *   │   └── public/
@@ -28,7 +28,7 @@
  */
 
 import { cp, mkdir, readdir, rm, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -42,6 +42,9 @@ const typesSource = join(dataRepo, "types.ts");
 
 const contentRoot = join(rootDir, "src", "content", "projects");
 const publicRoot = join(rootDir, "public", "projects");
+
+// Finder metadata would otherwise be deployed with the public assets.
+const isSyncable = (path) => basename(path) !== ".DS_Store";
 
 async function exists(path) {
   try {
@@ -92,7 +95,9 @@ async function main() {
   await cp(typesSource, join(rootDir, "src", "data", "types.ts"));
 
   const publicDestination = join(rootDir, "public");
-  const publicEntries = await readdir(publicSource, { withFileTypes: true });
+  const publicEntries = (await readdir(publicSource, { withFileTypes: true })).filter((entry) =>
+    isSyncable(entry.name),
+  );
   const publicNames = new Set(publicEntries.map((entry) => entry.name));
   const protectedPublicNames = new Set([".assetsignore", "projects", "robots.txt"]);
 
@@ -108,7 +113,7 @@ async function main() {
     const source = join(publicSource, entry.name);
     const destination = join(publicDestination, entry.name);
     await rm(destination, { recursive: true, force: true });
-    await cp(source, destination, { recursive: true });
+    await cp(source, destination, { recursive: true, filter: isSyncable });
     console.log(`[sync] public/${entry.name}`);
   }
 
@@ -155,13 +160,18 @@ async function main() {
       withFileTypes: true,
     });
 
-    const assets = projectEntries.filter((projectEntry) => !["project.md", "project.mdx"].includes(projectEntry.name));
+    const assets = projectEntries.filter(
+      (projectEntry) => isSyncable(projectEntry.name) && !["project.md", "project.mdx"].includes(projectEntry.name),
+    );
 
     if (assets.length > 0) {
       await mkdir(assetDestination, { recursive: true });
 
       for (const asset of assets) {
-        await cp(join(projectRoot, asset.name), join(assetDestination, asset.name), { recursive: true });
+        await cp(join(projectRoot, asset.name), join(assetDestination, asset.name), {
+          recursive: true,
+          filter: isSyncable,
+        });
       }
     }
 
