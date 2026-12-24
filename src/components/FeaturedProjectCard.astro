@@ -39,7 +39,10 @@ const thumbnailUrl = getProjectThumbnail(project);
             </h3>
             {
               project.data.private && (
-                <span class="px-2 py-1 text-xs font-medium text-amber-300" aria-label="Private project">
+                <span
+                  class="px-2 py-1 text-xs font-medium text-amber-600 dark:text-amber-300"
+                  aria-label="Private project"
+                >
                   <Icon name="mdi:lock" class="w-4 h-4" />
                 </span>
               )

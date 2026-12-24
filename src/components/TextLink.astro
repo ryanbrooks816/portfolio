@@ -1,14 +1,23 @@
 ---
 import { Icon } from "astro-icon/components";
 
+interface Props {
+  href: string;
+  label: string;
+}
+
 const { href, label } = Astro.props;
+
+// Only external pages and documents open in a new tab, not site pages or mailto links.
+const opensNewTab = /^(https?:)?\/\//.test(href) || href.endsWith(".pdf");
 ---
 
 <a
   class="group inline-flex items-center leading-tight font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-current dark:text-neutral-100 dark:decoration-neutral-600"
   aria-label={label}
   href={href}
-  target="_blank"
+  target={opensNewTab ? "_blank" : undefined}
+  rel={opensNewTab ? "noreferrer noopener" : undefined}
 >
   <span class="ui-link">{label}</span>
   <Icon

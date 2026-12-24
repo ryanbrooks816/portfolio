@@ -77,7 +77,9 @@ const researchProjects = sortedProjects.filter((project) =>
 
       <!-- Social Icons - Sticky Bottom -->
       <div class="ml-1 mt-8" data-aos="fade-up" data-aos-delay="500">
-        <TextLink href="/projects" label="View All Projects" class="mt-8 block lg:hidden" />
+        <div class="mt-8 lg:hidden">
+          <TextLink href="/projects" label="View All Projects" />
+        </div>
         <ul class="mt-6 flex items-center" aria-label="Social media">
           <li class="mr-5 text-xs shrink-0">
             <a
@@ -160,12 +162,12 @@ const researchProjects = sortedProjects.filter((project) =>
               </li>
             ))
           }
-
-          <!-- Resume Link -->
-          <div class="mt-12">
-            <TextLink href={text.contact.resume} label="View Full Résumé" />
-          </div>
         </ol>
+
+        <!-- Resume Link -->
+        <div class="mt-12">
+          <TextLink href={text.contact.resume} label="View Full Résumé" />
+        </div>
       </SectionLayout>
 
       <!-- Education Section -->
@@ -188,12 +190,9 @@ const researchProjects = sortedProjects.filter((project) =>
     <ul class="group/list">
       {
         selectedProjects.map((project) => (
-          <>
-            <li class="mb-12">
-              <FeaturedProjectCard project={project} />
-            </li>
-            <hr class="ui-divider my-12" />
-          </>
+          <li class="ui-divider mb-12 border-b pb-12">
+            <FeaturedProjectCard project={project} />
+          </li>
         ))
       }
     </ul>
