@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { createHmac } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { env } from "cloudflare:workers";
 
 function sessionSecret(): string | undefined {
@@ -107,7 +107,10 @@ export function verifySessionToken(token: string, secret = sessionSecret()): Aut
     const data = Buffer.from(dataB64, "base64").toString();
     const expectedSignature = createHmac("sha256", secret).update(data).digest("hex");
 
-    if (signature !== expectedSignature) {
+    const received = Buffer.from(signature);
+    const expected = Buffer.from(expectedSignature);
+
+    if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
       return { isAuthenticated: false, reason: "Invalid signature" };
     }
 

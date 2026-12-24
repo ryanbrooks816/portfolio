@@ -6,6 +6,14 @@ const PROJECT_ROUTE = /^\/projects\/([^/]+)\/?$/;
 const PRIVATE_PROJECT_API_ROUTE = /^\/api\/private\/projects\/([^/]+)(?:\/|$)/;
 const PRIVATE_API_ROUTE = /^\/api\/private(?:\/|$)/;
 
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment; // Malformed escapes can't match a real project
+  }
+}
+
 function applySecurityHeaders(response: Response): Response {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -39,7 +47,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const projectMatch = pathname.match(PROJECT_ROUTE);
 
   if (projectMatch) {
-    const projectId = decodeURIComponent(projectMatch[1]);
+    const projectId = decodeSegment(projectMatch[1]);
     const project = await getProjectById(projectId);
 
     if (project?.data.private) {
@@ -59,7 +67,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (privateApiMatch) {
     isPrivate = true;
 
-    const projectId = decodeURIComponent(privateApiMatch[1]);
+    const projectId = decodeSegment(privateApiMatch[1]);
 
     const authResponse = await authenticateSession(context, projectId);
 

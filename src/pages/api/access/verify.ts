@@ -49,7 +49,7 @@ export const POST: APIRoute = async (context) => {
   }
 
   try {
-    const body = await request.json();
+    const body: unknown = await request.json().catch(() => null);
     const accessCode = body && typeof body === "object" && "accessCode" in body ? body.accessCode : undefined;
 
     if (!accessCode || typeof accessCode !== "string") {

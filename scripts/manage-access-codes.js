@@ -5,7 +5,7 @@
  *
  * Usage:
  *   node scripts/manage-access-codes.js list
- *   node scripts/manage-access-codes.js create "CODE-2026" "vault" 365 50
+ *   node scripts/manage-access-codes.js create "CODE-2026" "*" 365 50
  *   node scripts/manage-access-codes.js revoke "CODE-2026"
  *   node scripts/manage-access-codes.js usage "CODE-2026"
  */
@@ -33,7 +33,7 @@ function hashCode(code) {
 }
 
 function generateKVCommands(action, code, scope, daysValid, maxUses) {
-  const codeHash = hashCode(code);
+  const codeHash = code ? hashCode(code) : undefined; // "list" takes no code
 
   switch (action) {
     case "create": {
@@ -47,7 +47,7 @@ function generateKVCommands(action, code, scope, daysValid, maxUses) {
       };
 
       console.log(`# Create access code: ${code}`);
-      console.log(`wrangler kv key put --binding=ACCESS_CODES "${codeHash}" '${JSON.stringify(record)}'`);
+      console.log(`wrangler kv key put --remote --binding=ACCESS_CODES "${codeHash}" '${JSON.stringify(record)}'`);
       console.log();
       console.log(`Code details:`);
       console.log(`- Code: ${code}`);
@@ -60,7 +60,7 @@ function generateKVCommands(action, code, scope, daysValid, maxUses) {
 
     case "revoke": {
       console.log(`# Revoke access code: ${code}`);
-      console.log(`wrangler kv key delete --binding=ACCESS_CODES "${codeHash}"`);
+      console.log(`wrangler kv key delete --remote --binding=ACCESS_CODES "${codeHash}"`);
       console.log();
       console.log(`Code hash: ${codeHash}`);
       break;
@@ -68,7 +68,7 @@ function generateKVCommands(action, code, scope, daysValid, maxUses) {
 
     case "usage": {
       console.log(`# Check usage for code: ${code}`);
-      console.log(`wrangler kv key get --binding=ACCESS_CODES "${codeHash}"`);
+      console.log(`wrangler kv key get --remote --binding=ACCESS_CODES "${codeHash}"`);
       console.log();
       console.log(`Code hash: ${codeHash}`);
       break;
@@ -76,10 +76,10 @@ function generateKVCommands(action, code, scope, daysValid, maxUses) {
 
     case "list": {
       console.log(`# List all access codes:`);
-      console.log(`wrangler kv key list --binding=ACCESS_CODES`);
+      console.log(`wrangler kv key list --remote --binding=ACCESS_CODES`);
       console.log();
-      console.log(`To decode a code hash, use:`);
-      console.log(`wrangler kv key get --binding=ACCESS_CODES "hash_value"`);
+      console.log(`To view the record for a hash, use:`);
+      console.log(`wrangler kv key get --remote --binding=ACCESS_CODES "hash_value"`);
       break;
     }
 
