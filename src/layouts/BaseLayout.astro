@@ -7,7 +7,12 @@ import TextLink from "../components/TextLink.astro";
 
 import { text } from "../data/text";
 
-const { title = "Portfolio" } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "Portfolio", description = `${text.title.join(", ")}. ${text.tagline}` } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,15 +21,34 @@ const { title = "Portfolio" } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
-    <meta name="description" content={`${text.title}. ${text.tagline}`} />
+    <meta name="description" content={description} />
     <!-- Favicons -->
-    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon-32x32.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" href="/favicon-dark-32x32.png" media="(prefers-color-scheme: dark)" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <!-- Browser theme -->
     <meta name="theme-color" content="#f8f7f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
+    <!-- Apply the theme before first paint so the page doesn't flash light. Dark is the default. -->
+    <script is:inline>
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {
+          // Storage can be unavailable; fall back to dark.
+        }
+        document.documentElement.classList.toggle("dark", theme !== "light");
+      })();
+    </script>
+    <!-- AOS hides elements until its script runs -->
+    <noscript>
+      <style is:inline>
+        [data-aos] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body
     class="relative min-h-screen antialiased bg-gradient-to-br from-slate-50/90 via-white/95 to-slate-100/90 text-slate-900 dark:bg-gradient-to-b dark:from-[#0d0d0d] dark:via-[#080808] dark:to-[#030303] dark:text-neutral-100"
@@ -36,11 +60,13 @@ const { title = "Portfolio" } = Astro.props;
         <slot />
       </main>
 
-      <footer class="pt-16 text-sm text-slate-400 dark:text-neutral-500">
+      <footer id="section-contact" class="pt-16 text-sm text-slate-400 dark:text-neutral-500">
         <hr class="ui-divider" />
 
         <div class="pt-8 pb-12">
-          <h4 class="mb-2 text-lg font-bold tracking-tight text-slate-900 dark:text-neutral-100">Let's Get In Touch</h4>
+          <h2 class="mb-2 text-lg font-bold tracking-tight text-slate-900 dark:text-neutral-100">
+            {text.contactSection.heading}
+          </h2>
           <div class="grid grid-cols-1 items-start gap-12 md:grid-cols-[minmax(0,1fr)_auto]">
             <div class="max-w-md">
               <p class="leading-relaxed text-slate-600 dark:text-neutral-400">
@@ -63,6 +89,7 @@ const { title = "Portfolio" } = Astro.props;
         once: true,
         offset: 50,
         delay: 100,
+        disable: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
     </script>
   </body>

@@ -19,22 +19,7 @@ import { Icon } from "astro-icon/components";
 
   (function () {
     const root = document.documentElement;
-    try {
-      const stored = localStorage.getItem("theme");
-      if (stored === "dark") {
-        root.classList.add("dark");
-      } else if (stored === "light") {
-        root.classList.remove("dark");
-      } else {
-        // Default to dark mode when no preference is stored
-        root.classList.add("dark");
-        localStorage.setItem("theme", "dark");
-      }
-    } catch (e) {
-      // Fallback to dark mode if localStorage fails
-      root.classList.add("dark");
-    }
-
+    // The initial theme is applied by the inline script in BaseLayout's <head>.
     const btn = document.getElementById("theme-toggle");
     if (!btn) return;
 

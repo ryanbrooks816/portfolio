@@ -67,7 +67,7 @@ const sections = [
 
         for (const id of sectionIds) {
           const section = document.getElementById("section-" + id);
-          if (section && section.offsetTop <= scrollY) {
+          if (section && section.getBoundingClientRect().top + window.scrollY <= scrollY) {
             current = id;
           }
         }
