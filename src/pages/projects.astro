@@ -34,19 +34,29 @@ const uniqueTags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
   <hr class="ui-divider" />
 
   <div class="mt-8 grid grid-cols-1 xs:grid-cols-2 md:grid-cols-6 gap-4">
-    <input id="search" placeholder="Search projects" class="w-full xs:col-span-2 md:col-span-4 lg:col-span-2" />
+    <input
+      id="search"
+      type="search"
+      aria-label="Search projects"
+      placeholder="Search projects"
+      class="w-full xs:col-span-2 md:col-span-4 lg:col-span-2"
+    />
 
-    <select id="type-filter" class="w-full col-span-1 md:col-span-2 lg:col-span-1">
+    <select id="type-filter" aria-label="Filter by type" class="w-full col-span-1 md:col-span-2 lg:col-span-1">
       <option value="all">All Types</option>
       {uniqueTypes.map((type) => <option value={type}>{type.charAt(0).toUpperCase() + type.slice(1)}</option>)}
     </select>
 
-    <select id="tag-filter" class="w-full col-span-1 md:col-span-2 lg:col-span-1">
+    <select id="tag-filter" aria-label="Filter by tag" class="w-full col-span-1 md:col-span-2 lg:col-span-1">
       <option value="all">All Tags</option>
       {uniqueTags.map((tag) => <option value={tag}>{tag}</option>)}
     </select>
 
-    <select id="featured-filter" class="w-full col-span-1 md:col-span-2 lg:col-span-1">
+    <select
+      id="featured-filter"
+      aria-label="Filter by featured status"
+      class="w-full col-span-1 md:col-span-2 lg:col-span-1"
+    >
       <option value="all">All Projects</option>
       <option value="featured">Featured</option>
       <option value="non-featured">Non-Featured</option>
@@ -54,11 +64,11 @@ const uniqueTags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
   </div>
 
   <div class="mt-6 flex gap-4">
-    <button id="toggle-grid" class="ui-button-secondary" title="Grid View">
+    <button id="toggle-grid" type="button" aria-pressed="false" class="ui-button-secondary" title="Grid View">
       <Icon name="mdi:view-grid" class="h-4 w-4" />
       <span class="sr-only">Grid View</span>
     </button>
-    <button id="toggle-list" class="ui-button-secondary" title="List View">
+    <button id="toggle-list" type="button" aria-pressed="true" class="ui-button-secondary" title="List View">
       <Icon name="mdi:format-list-bulleted" class="h-4 w-4" />
       <span class="sr-only">List View</span>
     </button>
@@ -107,12 +117,7 @@ const uniqueTags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
       I'm always working on new projects and will be updating this page regularly. Check out my GitHub for the latest
       work.
     </p>
-    <a
-      href={text.contact.github}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="ui-button-primary group"
-    >
+    <a href={text.contact.github} target="_blank" rel="noopener noreferrer" class="ui-button-primary group">
       <Icon name="mdi:github" class="mr-2 h-5 w-5" />
       <span>View on GitHub</span>
       <Icon
@@ -132,80 +137,48 @@ const uniqueTags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
         const toggleGrid = document.getElementById("toggle-grid");
         const toggleList = document.getElementById("toggle-list");
 
-        function showGrid() {
-          if (gridView) gridView.classList.remove("hidden");
-          if (listView) listView.classList.add("hidden");
+        function setView(view: "grid" | "list") {
+          gridView?.classList.toggle("hidden", view !== "grid");
+          listView?.classList.toggle("hidden", view !== "list");
+          toggleGrid?.setAttribute("aria-pressed", String(view === "grid"));
+          toggleList?.setAttribute("aria-pressed", String(view === "list"));
         }
-        function showList() {
-          if (gridView) gridView.classList.add("hidden");
-          if (listView) listView.classList.remove("hidden");
-        }
-        if (toggleGrid && toggleList) {
-          toggleGrid.addEventListener("click", showGrid);
-          toggleList.addEventListener("click", showList);
-        }
+        toggleGrid?.addEventListener("click", () => setView("grid"));
+        toggleList?.addEventListener("click", () => setView("list"));
 
-        // Filtering logic for both views
-        const projects = Array.from(document.querySelectorAll("#projects-grid article"));
+        // Both views carry the same data attributes, so one filter covers them
+        const items = Array.from(
+          document.querySelectorAll<HTMLElement>("#projects-grid article, #projects-list tbody tr"),
+        );
         const searchEl = document.getElementById("search") as HTMLInputElement | null;
         const typeFilterEl = document.getElementById("type-filter") as HTMLSelectElement | null;
         const tagFilterEl = document.getElementById("tag-filter") as HTMLSelectElement | null;
         const featuredFilterEl = document.getElementById("featured-filter") as HTMLSelectElement | null;
 
         function apply() {
-          const query = searchEl?.value?.toLowerCase() || "";
+          const query = searchEl?.value.trim().toLowerCase() || "";
           const typeFilter = typeFilterEl?.value || "all";
           const tagFilter = tagFilterEl?.value || "all";
           const featuredFilter = featuredFilterEl?.value || "all";
 
           let visibleCount = 0;
-          projects.forEach((el) => {
-            const title = el.getAttribute("data-title")?.toLowerCase() || "";
-            const desc = el.getAttribute("data-p")?.toLowerCase() || "";
-            const projectType = el.getAttribute("data-type") || "";
-            const projectTags = el.getAttribute("data-tags") || "";
-            const isFeatured = el.getAttribute("data-featured") === "true";
+          items.forEach((el) => {
+            const title = el.dataset.title?.toLowerCase() || "";
+            const desc = el.dataset.p?.toLowerCase() || "";
+            const tags = el.dataset.tags?.split(",") || [];
+            const isFeatured = el.dataset.featured === "true";
 
-            const matchesQuery = query === "" || title.includes(query) || desc.includes(query);
-            const matchesType = typeFilter === "all" || projectType === typeFilter;
-            const matchesTag = tagFilter === "all" || projectTags.includes(tagFilter);
-            const matchesFeatured =
-              featuredFilter === "all" ||
-              (featuredFilter === "featured" && isFeatured) ||
-              (featuredFilter === "non-featured" && !isFeatured);
+            const matchesQuery = title.includes(query) || desc.includes(query);
+            const matchesType = typeFilter === "all" || el.dataset.type === typeFilter;
+            const matchesTag = tagFilter === "all" || tags.includes(tagFilter);
+            const matchesFeatured = featuredFilter === "all" || (featuredFilter === "featured") === isFeatured;
 
             const shouldShow = matchesQuery && matchesType && matchesTag && matchesFeatured;
-            (el as HTMLElement).style.display = shouldShow ? "" : "none";
+            el.style.display = shouldShow ? "" : "none";
             if (shouldShow) visibleCount++;
           });
 
-          // List view filtering
-          const listRows = document.querySelectorAll("#projects-list tbody tr");
-          let listVisible = 0;
-          listRows.forEach((row) => {
-            const cells = row.children;
-            const title = cells[1]?.querySelector("a")?.textContent?.toLowerCase() || "";
-            const desc = ""; // Not shown in list view
-            const isFeatured = false; // Not shown in list view
-            const projectType = cells[3]?.textContent?.trim() || "";
-            const tags = Array.from(cells[2]?.querySelectorAll(".ui-tag") || [])
-              .map((el) => el.textContent)
-              .join(",");
-
-            const matchesQuery = query === "" || title.includes(query);
-            const matchesType = typeFilter === "all" || projectType === typeFilter;
-            const matchesTag = tagFilter === "all" || tags.includes(tagFilter);
-            const matchesFeatured = true; // Not filtered in list view
-
-            const shouldShow = matchesQuery && matchesType && matchesTag && matchesFeatured;
-            (row as HTMLElement).style.display = shouldShow ? "" : "none";
-            if (shouldShow) listVisible++;
-          });
-
-          const noProjectsEl = document.getElementById("no-projects-found");
-          if (noProjectsEl) {
-            noProjectsEl.style.display = visibleCount === 0 && listVisible === 0 ? "block" : "none";
-          }
+          document.getElementById("no-projects-found")?.classList.toggle("hidden", visibleCount > 0);
         }
 
         [searchEl, typeFilterEl, tagFilterEl, featuredFilterEl].forEach((el) => {

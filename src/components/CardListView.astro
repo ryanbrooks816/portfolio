@@ -12,6 +12,11 @@ const primaryLink = getPrimaryProjectLink(project);
 
 <tr
   class="group border-b border-slate-300 transition-colors last:border-none hover:bg-slate-100 dark:border-neutral-700 dark:hover:bg-neutral-900/70"
+  data-title={project.data.title}
+  data-p={project.data.description}
+  data-type={project.data.type}
+  data-tags={project.data.tags.join(",")}
+  data-featured={project.data.featured ? "true" : "false"}
 >
   <td class="py-4 px-4 align-top text-sm">
     <div class="translate-y-px text-slate-600 dark:text-neutral-400">{formatProjectDate(project.data.date)}</div>
@@ -27,7 +32,7 @@ const primaryLink = getPrimaryProjectLink(project);
         </h3>
         {
           project.data.private && (
-            <span class="px-2 py-1 text-xs font-medium text-amber-300" aria-label="Private project">
+            <span class="px-2 py-1 text-xs font-medium text-amber-600 dark:text-amber-300" aria-label="Private project">
               <Icon name="mdi:lock" class="w-4 h-4" />
             </span>
           )
