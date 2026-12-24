@@ -174,3 +174,20 @@ export function getProjectThumbnail(project: Project): string | undefined {
   if (!project.data.thumbnail) return undefined;
   return resolveProjectLink(project.data.thumbnail, project.id);
 }
+
+/**
+ * Resolve frontmatter gallery images and captions
+ * @param project - Project entry
+ * @returns Images ready for the Gallery component
+ */
+export function getProjectGallery(project: Project): Array<{ src: string; alt: string; caption?: string }> {
+  const { gallery, title } = project.data;
+  return (gallery?.images ?? []).map((image, index) => {
+    const caption = gallery?.captions[index];
+    return {
+      src: resolveProjectLink(image, project.id),
+      alt: caption || `${title} screenshot ${index + 1}`,
+      caption,
+    };
+  });
+}

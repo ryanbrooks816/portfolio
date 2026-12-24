@@ -4,8 +4,8 @@ export const prerender = false;
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Navigation from "../../components/Navigation.astro";
 import BackLinkNavigation from "../../components/BackNavigation.astro";
+import Gallery from "../../components/Gallery.astro";
 
-import { render } from "astro:content";
 import { Icon } from "astro-icon/components";
 
 import {
@@ -15,6 +15,7 @@ import {
   formatProjectDateRange,
   getProjectLinks,
   getProjectThumbnail,
+  getProjectGallery,
 } from "../../data/projects";
 
 const slug = Astro.params.slug;
@@ -24,16 +25,18 @@ if (!slug) {
 
 const project = await getProjectById(slug);
 if (!project) {
-  return Astro.redirect(PROJECTS_LINK);
+  // An empty 404 response makes Astro render src/pages/404.astro
+  return new Response(null, { status: 404 });
 }
 
-const { Content } = await render(project);
+const { Content } = await renderProject(project);
 
 const thumbnailUrl = getProjectThumbnail(project);
 const projectLinks = getProjectLinks(project);
+const galleryImages = getProjectGallery(project);
 ---
 
-<BaseLayout title={`${project.data.title} | Portfolio`}>
+<BaseLayout title={`${project.data.title} | Portfolio`} description={project.data.description}>
   <Navigation />
 
   <!-- Hero Section -->
@@ -210,32 +213,12 @@ const projectLinks = getProjectLinks(project);
 
     <!-- Gallery Section -->
     {
-      project.data.gallery?.images && project.data.gallery.images.length > 0 && (
+      galleryImages.length > 0 && (
         <section class="mt-16 pt-8 border-t border-slate-300 dark:border-neutral-800">
           <h2 class="mb-6 text-2xl font-semibold text-slate-900 dark:text-neutral-100">
             {project.data.private ? "Private Gallery" : "Project Gallery"}
           </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {project.data.gallery.images.map((image, index) => (
-              <div class="group cursor-pointer">
-                <div class="aspect-video border border-slate-300 dark:border-neutral-800 rounded-lg overflow-hidden hover:border-slate-400 dark:hover:border-neutral-600 transition-colors">
-                  <div class="w-full h-full flex items-center justify-center bg-slate-50 dark:bg-neutral-900">
-                    <div class="text-center">
-                      <Icon name="mdi:image" class="mx-auto mb-2 h-8 w-8 text-slate-500 dark:text-neutral-300" />
-                      <div class="text-xs font-medium text-slate-700 dark:text-neutral-100">
-                        {project.data.gallery?.captions?.[index] || `Screenshot ${index + 1}`}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {project.data.gallery?.captions?.[index] && (
-                  <p class="mt-2 text-center text-sm text-slate-700 dark:text-neutral-200">
-                    {project.data.gallery.captions[index]}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+          <Gallery images={galleryImages} label={`${project.data.title} gallery`} />
         </section>
       )
     }
