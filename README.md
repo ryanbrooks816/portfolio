@@ -29,7 +29,7 @@ public/
 
 ## Profile content
 
-Create `src/data/text.ts`. The values are checked against the types in `src/data/types.ts`, so missing fields and invalid experience layouts are caught by TypeScript.
+Create `src/data/text.ts`. The values are checked against the types in `src/data/types.ts`, so missing fields and invalid experience content are caught by TypeScript.
 
 ```ts
 import type { PortfolioText, SkillGroup } from "./types";
@@ -55,8 +55,7 @@ export const text = {
       location: "City, State",
       roles: [{ title: "Role title", date: "2024-01", endDate: "Present" }],
       content: {
-        layout: "bullets",
-        items: ["A concise accomplishment or responsibility."],
+        bullets: ["A concise accomplishment or responsibility."],
       },
     },
   ],
@@ -65,8 +64,7 @@ export const text = {
       title: "Organization or school",
       roles: [{ title: "Role, degree, or area of study", date: "2024-01", endDate: "Present" }],
       content: {
-        layout: "bullets",
-        items: ["A concise accomplishment or responsibility."],
+        bullets: ["A concise accomplishment or responsibility."],
       },
     },
   ],
@@ -88,11 +86,12 @@ export const skills = [
 ] satisfies SkillGroup[];
 ```
 
-Experience entries support two layouts:
+Experience and education entries can use bullets, tags, or both:
 
 ```ts
-{ layout: "bullets", items: ["A longer accomplishment."] }
-{ layout: "tags", items: ["Operating Systems", "Databases"] }
+{ bullets: ["A longer accomplishment."] }
+{ tags: ["Operating Systems", "Databases"] }
+{ bullets: ["A longer accomplishment."], tags: ["Databases"] }
 ```
 
 Use `roles` for the position or degree information associated with an entry. Add multiple role objects when an experience entry includes more than one position at the same organization.
@@ -117,7 +116,7 @@ private: false
 Explain the problem, your contribution, and the result.
 ```
 
-Optional frontmatter includes `endDate`, `thumbnail`, `role`, `teamSize`, `achievements`, `challenges`, `learnings`, `responsibilities`, `timeline`, `gallery`, and `links`. Projects with a tag containing `Research` automatically appear in the Research section on the home page.
+Optional frontmatter includes `endDate`, `thumbnail`, `role`, `teamSize`, `outcomes`, `achievements`, `challenges`, `learnings`, `responsibilities`, `timeline`, `gallery`, and `links`. Projects with a tag containing `Research` automatically appear in the Research section on the home page.
 
 Use `.mdx` when a project needs an interactive component such as a gallery:
 
@@ -135,6 +134,8 @@ import Gallery from "../../components/Gallery.astro";
 
 Project assets belong in `public/projects/<project-slug>/`, and can be referenced with `/projects/<project-slug>/<file-name>`.
 
+Files in `public/` are served without an access check, including assets for projects marked `private: true`. Don't put confidential files there.
+
 ## Static assets
 
 Add files directly to `public/` when the site references them from the root, for example:
@@ -143,7 +144,8 @@ Add files directly to `public/` when the site references them from the root, for
 public/
 ├── photo.webp
 ├── resume.pdf
-├── favicon.ico
+├── favicon-32x32.png
+├── favicon-dark-32x32.png
 └── site.webmanifest
 ```
 
@@ -169,6 +171,7 @@ If private projects are enabled, create a Cloudflare KV namespace and replace th
 ## Commands
 
 ```sh
+npm run sync-data # Copy content from a sibling portfolio-data repository
 npm run dev       # Start the local Astro server
 npm run build     # Build the Cloudflare Worker
 npm run deploy    # Build and deploy with Wrangler
