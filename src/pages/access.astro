@@ -123,7 +123,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             const target = new URL(requestedRedirect, window.location.origin);
 
             if (target.origin === window.location.origin) {
-              redirectTo = target.pathname + target.search + target.hash;
+              // Keep the full URL: a path like "//example.com" alone would lead to another site.
+              redirectTo = target.href;
             }
           }
 
